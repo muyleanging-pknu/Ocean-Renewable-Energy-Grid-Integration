@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ocean Renewable Energy Research</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean-deep: #0a1628;
+    --ocean-mid: #0d2d4a;
+    --ocean-light: #134a70;
+    --teal: #00b4d8;
+    --foam: #90e0ef;
+    --sand: #e9c46a;
+    --coral: #f4a261;
+    --white: #f0f4f8;
+    --muted: #7fa4bf;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ocean-deep);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated ocean background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% 80%, rgba(0,180,216,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 20%, rgba(19,74,112,0.3) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 60px 0 40px;
+    border-bottom: 1px solid rgba(0,180,216,0.2);
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.15;
+    color: var(--white);
+    max-width: 700px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--foam);
+  }
+
+  .subtitle {
+    margin-top: 20px;
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* Summary cards row */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+
+  .stat-card {
+    background: rgba(13,45,74,0.6);
+    border: 1px solid rgba(0,180,216,0.15);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: rgba(0,180,216,0.4); }
+
+  .stat-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    color: var(--teal);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* Section titles */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--white);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(0,180,216,0.2);
+  }
+
+  /* Pipeline / chain */
+  .pipeline {
+    margin-bottom: 56px;
+  }
+
+  .pipeline-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    cursor: pointer;
+    padding: 20px;
+    border-radius: 12px;
+    transition: background 0.2s;
+    position: relative;
+  }
+
+  .step:hover { background: rgba(0,180,216,0.06); }
+
+  .step-connector {
+    position: absolute;
+    left: 37px;
+    top: 56px;
+    width: 2px;
+    height: calc(100% - 36px);
+    background: linear-gradient(to bottom, var(--teal), transparent);
+    opacity: 0.3;
+  }
+
+  .step:last-child .step-connector { display: none; }
+
+  .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-body { flex: 1; }
+
+  .step-name {
+    font-weight: 500;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .step-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  /* Color variants for steps */
+  .s1 .step-num { background: rgba(0,180,216,0.15); color: var(--teal); border: 1px solid rgba(0,180,216,0.3); }
+  .s2 .step-num { background: rgba(0,180,216,0.2); color: var(--foam); border: 1px solid rgba(144,224,239,0.3); }
+  .s3 .step-num { background: rgba(233,196,106,0.15); color: var(--sand); border: 1px solid rgba(233,196,106,0.3); }
+  .s4 .step-num { background: rgba(244,162,97,0.15); color: var(--coral); border: 1px solid rgba(244,162,97,0.3); }
+  .s5 .step-num { background: rgba(233,196,106,0.2); color: var(--sand); border: 1px solid rgba(233,196,106,0.4); }
+  .s6 .step-num { background: rgba(244,162,97,0.2); color: var(--coral); border: 1px solid rgba(244,162,97,0.4); }
+
+  .tag-ml { background: rgba(0,180,216,0.15); color: var(--teal); }
+  .tag-physics { background: rgba(144,224,239,0.1); color: var(--foam); }
+  .tag-econ { background: rgba(244,162,97,0.15); color: var(--coral); }
+  .tag-grid { background: rgba(233,196,106,0.15); color: var(--sand); }
+
+  /* Papers section */
+  .papers { margin-bottom: 56px; }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .filter-btn {
+    background: rgba(13,45,74,0.6);
+    border: 1px solid rgba(0,180,216,0.2);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: rgba(0,180,216,0.15);
+    border-color: var(--teal);
+    color: var(--white);
+  }
+
+  .papers-grid {
+    display: grid;
+    gap: 14px;
+  }
+
+  .paper-card {
+    background: rgba(13,45,74,0.5);
+    border: 1px solid rgba(0,180,216,0.12);
+    border-radius: 12px;
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .paper-card:hover {
+    border-color: rgba(0,180,216,0.3);
+    background: rgba(13,45,74,0.7);
+    transform: translateY(-1px);
+  }
+
+  .paper-card.expanded { border-color: rgba(0,180,216,0.4); }
+
+  .paper-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .paper-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .paper-badge {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .paper-detail {
+    display: none;
+    grid-column: 1 / -1;
+    margin-top: 12px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(0,180,216,0.12);
+  }
+
+  .paper-card.expanded .paper-detail { display: block; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  .detail-item label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+
+  .detail-item p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .result-highlight {
+    background: rgba(0,180,216,0.08);
+    border-left: 3px solid var(--teal);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 12px;
+  }
+
+  .result-highlight strong {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--teal);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .result-highlight p {
+    font-size: 13px;
+    color: var(--white);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .timeline { margin-bottom: 56px; }
+
+  .timeline-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  .timeline-items::before {
+    content: '';
+    position: absolute;
+    left: 58px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--teal), transparent);
+    opacity: 0.2;
+  }
+
+  .tl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 14px 0;
+  }
+
+  .tl-year {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--teal);
+    width: 48px;
+    flex-shrink: 0;
+    text-align: right;
+    padding-top: 2px;
+  }
+
+  .tl-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--teal);
+    flex-shrink: 0;
+    margin-top: 6px;
+    opacity: 0.6;
+  }
+
+  .tl-text {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  /* Agenda */
+  .agenda-items { display: flex; flex-direction: column; gap: 16px; }
+
+  .agenda-item {
+    background: rgba(13,45,74,0.4);
+    border: 1px solid rgba(0,180,216,0.1);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .agenda-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .agenda-title {
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: 6px;
+    color: var(--white);
+  }
+
+  .agenda-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* Key findings */
+  .findings-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+
+  .finding-card {
+    background: rgba(13,45,74,0.4);
+    border: 1px solid rgba(0,180,216,0.12);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .finding-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .metric-list { list-style: none; }
+
+  .metric-list li {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    line-height: 1.4;
+  }
+
+  .metric-list li:last-child { border-bottom: none; }
+
+  .metric-val {
+    color: var(--white);
+    font-weight: 500;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <p class="eyebrow">Deep Research Report · 2015–2025</p>
+    <h1>Ocean Renewable Energy<br><em>& Grid Integration</em></h1>
+    <p class="subtitle">A plain-language synthesis of 15 recent papers covering wave forecasting, device control, power electronics, and economics — organized as an end-to-end chain from ocean to grid.</p>
+  </header>
+
+  <!-- Stats -->
+  <div class="summary-row">
+    <div class="stat-card">
+      <div class="stat-number">15</div>
+      <div class="stat-label">Papers reviewed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">6</div>
+      <div class="stat-label">Research layers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">+22%</div>
+      <div class="stat-label">Best energy gain (RL control)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">0.92%</div>
+      <div class="stat-label">Best current THD (vs 5% limit)</div>
+    </div>
+  </div>
+
+  <!-- Key Findings -->
+  <p class="section-title">Key Findings by Topic</p>
+  <div class="findings-row">
+    <div class="finding-card">
+      <h4>🌊 Wave Forecasting (ML)</h4>
+      <ul class="metric-list">
+        <li><span>6h forecast correlation</span><span class="metric-val">0.98</span></li>
+        <li><span>12h forecast correlation</span><span class="metric-val">0.93</span></li>
+        <li><span>Prediction error vs linear theory</span><span class="metric-val">−55%</span></li>
+        <li><span>Rolling error cut at 24h</span><span class="metric-val">−50%</span></li>
+        <li><span>PINO inference speed</span><span class="metric-val">0.014 s</span></li>
+      </ul>
+    </div>
+    <div class="finding-card">
+      <h4>⚡ WEC Control (RL)</h4>
+      <ul class="metric-list">
+        <li><span>Q-learning efficiency gain (experiment)</span><span class="metric-val">+11.3%</span></li>
+        <li><span>Transformer RL energy gain</span><span class="metric-val">+22.1%</span></li>
+        <li><span>RL convergence (episodes)</span><span class="metric-val">~40</span></li>
+        <li><span>Yaw-motion stress (spread waves)</span><span class="metric-val">≈ 0</span></li>
+      </ul>
+    </div>
+    <div class="finding-card">
+      <h4>🔌 Grid Power Quality</h4>
+      <ul class="metric-list">
+        <li><span>Current THD (W2G model)</span><span class="metric-val">0.92%</span></li>
+        <li><span>Voltage THD (W2G model)</span><span class="metric-val">0.13%</span></li>
+        <li><span>SiC vs IGBT voltage THD reduction</span><span class="metric-val">−92%</span></li>
+        <li><span>IEEE limit (for comparison)</span><span class="metric-val">5%</span></li>
+      </ul>
+    </div>
+    <div class="finding-card">
+      <h4>💰 Economics (TEA)</h4>
+      <ul class="metric-list">
+        <li><span>LCOE worst case (high CAPEX)</span><span class="metric-val">1,417 €/MWh</span></li>
+        <li><span>LCOE best case (optimistic)</span><span class="metric-val">69 €/MWh</span></li>
+        <li><span>Hybrid vs worst WEC (LCoE ratio)</span><span class="metric-val">2.6×</span></li>
+        <li><span>Grid impact threshold (US West)</span><span class="metric-val">~100 MW</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="pipeline">
+    <p class="section-title">The Research Chain</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:24px;">Wave energy becomes a <em>power systems</em> problem at steps 4 and 5, where converter controls, storage, and grid codes determine whether ocean power can reliably reach customers.</p>
+    <div class="pipeline-steps">
+
+      <div class="step s1">
+        <div class="step-num">1</div>
+        <div class="step-connector"></div>
+        <div class="step-body">
+          <div class="step-name">Resource & Measurement</div>
+          <div class="step-desc">Hindcasts, buoys, and reanalysis data tell us how much wave energy exists and how variable it is. A 42-year U.S. coastal dataset (110 buoy validation) is a key recent example.</div>
+          <span class="step-tag tag-physics">Physics-based</span>
+        </div>
+      </div>
+
+      <div class="step s2">
+        <div class="step-num">2</div>
+        <div class="step-connector"></div>
+        <div class="step-body">
+          <div class="step-name">Forecasting & Reconstruction</div>
+          <div class="step-desc">ML predicts what waves will arrive and when — feeding device control and safety planning. ConvLSTM, hybrid wind-wave models, Bayesian UQ, and physics-informed neural operators (PINO) are all active approaches.</div>
+          <span class="step-tag tag-ml">ML / Deep Learning</span>
+        </div>
+      </div>
+
+      <div class="step s3">
+        <div class="step-num">3</div>
+        <div class="step-connector"></div>
+        <div class="step-body">
+          <div class="step-name">WEC Control & Optimization</div>
+          <div class="step-desc">Controls convert wave motion into electrical output. Reinforcement learning (RL) handles multi-objective trade-offs: maximize energy while limiting structural stress and protecting the device.</div>
+          <span class="step-tag tag-ml">Reinforcement Learning</span>
+        </div>
+      </div>
+
+      <div class="step s4">
+        <div class="step-num">4</div>
+        <div class="step-connector"></div>
+        <div class="step-body">
+          <div class="step-name">Wave-to-Wire / Wave-to-Grid</div>
+          <div class="step-desc">Power electronics shape irregular mechanical power into grid-compliant electricity — managing DC-link voltage, reactive power support, and harmonic distortion. Storage is often essential here.</div>
+          <span class="step-tag tag-grid">Power Electronics</span>
+        </div>
+      </div>
+
+      <div class="step s5">
+        <div class="step-num">5</div>
+        <div class="step-connector"></div>
+        <div class="step-body">
+          <div class="step-name">Grid Integration & Operations</div>
+          <div class="step-desc">How does wave power affect the broader grid? A U.S. Western Interconnection study found impacts start around ~100 MW per node, with localized price effects. Bulk-system studies here are the least mature area.</div>
+          <span class="step-tag tag-grid">Grid / Markets</span>
+        </div>
+      </div>
+
+      <div class="step s6">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <div class="step-name">Techno-Economics & Bankability</div>
+          <div class="step-desc">Is it worth building? LCOE analysis shows wave projects are not yet competitive at typical costs, but can reach ~69 €/MWh under optimistic assumptions. Site selection and revenue stacking (e.g., aquaculture) matter most.</div>
+          <span class="step-tag tag-econ">Economics</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Papers -->
+  <div class="papers">
+    <p class="section-title">Papers at a Glance</p>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterPapers('all', this)">All</button>
+      <button class="filter-btn" onclick="filterPapers('forecasting', this)">Forecasting</button>
+      <button class="filter-btn" onclick="filterPapers('control', this)">WEC Control</button>
+      <button class="filter-btn" onclick="filterPapers('grid', this)">Grid / Power</button>
+      <button class="filter-btn" onclick="filterPapers('econ', this)">Economics</button>
+    </div>
+    <div class="papers-grid" id="papersGrid"></div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline">
+    <p class="section-title">Research Timeline</p>
+    <div class="timeline-items">
+      <div class="tl-item"><span class="tl-year">2015</span><div class="tl-dot"></div><p class="tl-text">Grid-connection power quality thinking matures (harmonics, filters, phase-locked loops)</p></div>
+      <div class="tl-item"><span class="tl-year">2019</span><div class="tl-dot"></div><p class="tl-text">Field/experimental wave-park power quality and grid-code framing expands</p></div>
+      <div class="tl-item"><span class="tl-year">2021</span><div class="tl-dot"></div><p class="tl-text">Spatio-temporal deep learning (ConvLSTM) becomes mainstream for wave height forecasting</p></div>
+      <div class="tl-item"><span class="tl-year">2022</span><div class="tl-dot"></div><p class="tl-text">Hybrid ML methods (physics-driver stabilization) + coordinated wave-to-grid control with storage</p></div>
+      <div class="tl-item"><span class="tl-year">2022</span><div class="tl-dot"></div><p class="tl-text">Bayesian ML emphasizes uncertainty quantification and safer real-time control</p></div>
+      <div class="tl-item"><span class="tl-year">2023</span><div class="tl-dot"></div><p class="tl-text">National-scale multi-decade hindcasts emphasized for standardized resource metrics</p></div>
+      <div class="tl-item"><span class="tl-year">2023</span><div class="tl-dot"></div><p class="tl-text">Bulk power system and market operations modeling (unit commitment / economic dispatch) begins quantifying system value</p></div>
+      <div class="tl-item"><span class="tl-year">2024</span><div class="tl-dot"></div><p class="tl-text">Reinforcement learning moves toward experimental validation and industrial multi-objective control</p></div>
+      <div class="tl-item"><span class="tl-year">2025</span><div class="tl-dot"></div><p class="tl-text">Physics-informed neural operators (PINO) and grid-forming / island electrification focus; SiC converter benefits demonstrated</p></div>
+      <div class="tl-item"><span class="tl-year">2025</span><div class="tl-dot"></div><p class="tl-text">Techno-economics shifts toward hybrid wave–wind clusters, revenue stacking, and site sensitivity</p></div>
+    </div>
+  </div>
+
+  <!-- Agenda -->
+  <p class="section-title">Priority Research Agenda</p>
+  <div class="agenda-items">
+    <div class="agenda-item">
+      <div class="agenda-icon">🔗</div>
+      <div>
+        <div class="agenda-title">End-to-End Digital Twins</div>
+        <p class="agenda-desc">Combine hindcasts, device models, converter dynamics, and grid models so papers can report comparable end-to-end metrics — energy, THD, reserves, LCOE. This closes the gap between forecasting papers and bulk power operations.</p>
+      </div>
+    </div>
+    <div class="agenda-item">
+      <div class="agenda-icon">🎯</div>
+      <div>
+        <div class="agenda-title">Forecasting Built for Control</div>
+        <p class="agenda-desc">Methods that quantify uncertainty, stay stable at long horizons, and work with sparse sensors. Bayesian UQ and PINO-style physics constraints are promising, but field realism and 2D extension remain open problems.</p>
+      </div>
+    </div>
+    <div class="agenda-item">
+      <div class="agenda-icon">⚡</div>
+      <div>
+        <div class="agenda-title">Grid-Forming & Grid-Service Capability</div>
+        <p class="agenda-desc">Move beyond harmonic compliance toward grid-forming operation, islanding, and ancillary services. SiC converter benefits (lower THD at high switching frequency) should be weighed against cost and marine reliability.</p>
+      </div>
+    </div>
+    <div class="agenda-item">
+      <div class="agenda-icon">🤖</div>
+      <div>
+        <div class="agenda-title">Multi-Objective RL with Stress in the Reward</div>
+        <p class="agenda-desc">Energy gains are demonstrated, but offshore value depends on reducing fatigue and avoiding maintenance. Reward design and safe deployment pathways are the bottlenecks — not model architecture.</p>
+      </div>
+    </div>
+    <div class="agenda-item">
+      <div class="agenda-icon">💵</div>
+      <div>
+        <div class="agenda-title">Site-Driven Value Stacking</div>
+        <p class="agenda-desc">Site selection dominates LCOE and profitability. Revenue stacking (aquaculture demand, ancillary markets) can change outcomes. Future work should couple realistic market participation with techno-economic analysis.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const papers = [
+  {
+    title: "ConvLSTM Wave Forecasting — South & East China Seas",
+    authors: "Zhou et al.", year: 2021, venue: "Frontiers in Marine Science",
+    category: "forecasting",
+    tag: "ML Forecasting", tagColor: "#00b4d8",
+    method: "ConvLSTM spatiotemporal deep learning on 2D wave-height fields",
+    whyML: "Wave fields are high-dimensional and spatially structured — standard LSTM loses spatial information",
+    result: "6h correlation 0.98; 12h 0.93; 24h 0.83. Typhoon 6h correlation 0.98, MAPE 19%",
+    limit: "Skill drops sharply beyond 12h; rare typhoon examples limit training at storm centres"
+  },
+  {
+    title: "Dual-Channel DL for High-Resolution SWH — Beibu Gulf",
+    authors: "Song et al.", year: 2022, venue: "Frontiers in Marine Science",
+    category: "forecasting",
+    tag: "ML Forecasting", tagColor: "#00b4d8",
+    method: "Dual-channel ConvLSTM + 'Replace' mechanism inserting physics-based wind into rolling forecast",
+    whyML: "Captures wind–wave coupling in high-dimensional fields; Replace stabilizes long-horizon error growth",
+    result: "At 24h: Mask-RMSE cut from 0.81 → 0.49; R² from 0.51 → 0.69; up to 50% RMSE reduction",
+    limit: "Depends on quality of external numerical wind; error still grows with horizon"
+  },
+  {
+    title: "2D-Geoformer SWH Error Correction",
+    authors: "Unspecified", year: 2024, venue: "Frontiers in Marine Science",
+    category: "forecasting",
+    tag: "ML Forecasting", tagColor: "#00b4d8",
+    method: "Transformer-based residual error-correction model applied on top of numerical forecasts",
+    whyML: "Learns systematic, spatially structured forecast errors that physics models leave behind",
+    result: "RMSE improvements: 24h 0.39→0.34; 48h 0.42→0.35; 72h 0.50→0.39",
+    limit: "Sensitivity to training region; generalization across climates and extremes not fully tested"
+  },
+  {
+    title: "Bayesian ML for Phase-Resolved Wave Prediction",
+    authors: "Zhang et al.", year: 2022, venue: "Applied Energy",
+    category: "forecasting",
+    tag: "Bayesian ML", tagColor: "#90e0ef",
+    method: "Variational Bayesian ML with aleatory + model uncertainty quantification",
+    whyML: "Quantifies uncertainty for safer real-time WEC control; avoids overly conservative linear-theory estimates",
+    result: "Short-term error −55.4% vs linear theory; −11.7% vs deterministic ML; predictable zone +74.6%",
+    limit: "Validated in wave tank only; field transfer and real sensor complexities remain open"
+  },
+  {
+    title: "PINO for Nonlinear Wavefield Reconstruction",
+    authors: "Ehlers et al.", year: 2025, venue: "arXiv (preprint)",
+    category: "forecasting",
+    tag: "Physics-Informed ML", tagColor: "#90e0ef",
+    method: "Physics-Informed Neural Operator (PINO) with boundary-condition residuals in the loss",
+    whyML: "Fast operator learning for real-time reconstruction; avoids dense ground-truth labels",
+    result: "Inference ≈ 0.014 s/sample; mean SSP ≈ 0.1035",
+    limit: "Only 1D+t surfaces tested; radar artifacts reduce information; synthetic training data"
+  },
+  {
+    title: "U.S. Coastal Wave Hindcast (42-year)",
+    authors: "Yang et al.", year: 2023, venue: "Renewable Energy",
+    category: "forecasting",
+    tag: "Physics-Based", tagColor: "#7fa4bf",
+    method: "SWAN physics-based hindcasting + IEC TS 62600-101 resource-parameter outputs",
+    whyML: "Not ML — physics provides long-term spatially resolved statistics aligned to standards",
+    result: "42-year dataset; ~200 m nearshore resolution; validated against 110 buoys (1979–2020)",
+    limit: "Hindcast uncertainty from forcing quality; bulk metrics don't guarantee WEC performance"
+  },
+  {
+    title: "Dual Bayesian Optimization for WEC Array Layout",
+    authors: "Meduri et al.", year: 2024, venue: "J. Marine Science & Engineering",
+    category: "control",
+    tag: "WEC Control", tagColor: "#e9c46a",
+    method: "Two-step Bayesian optimization: BEM hydrodynamics → time-domain multibody/PTO simulation",
+    whyML: "Expensive objective evaluations — Bayesian optimization converges faster than genetic algorithms",
+    result: "q-factor > 1 in ~60% of sea states; max q-factor 1.128 at Tp = 8.7 s",
+    limit: "Unidirectional wave heading only; cost not co-optimized in objective"
+  },
+  {
+    title: "RL for WEC Energy Maximization — Lab Experiment",
+    authors: "Pierart et al.", year: 2024, venue: "Energies",
+    category: "control",
+    tag: "Reinforcement Learning", tagColor: "#e9c46a",
+    method: "Q-learning (model-free RL) for PTO damping tuning via measured power feedback",
+    whyML: "Model-free adaptation without requiring perfect device models; real-time tuning",
+    result: "Stable after ~40 episodes; efficiency gain +12% (theory), +11.3% (experiment)",
+    limit: "Discrete Q-learning; controlled lab setting; open-ocean scalability and safety not yet addressed"
+  },
+  {
+    title: "Transformer RL for Directional Wave Control (CETO 6)",
+    authors: "Sarkar et al.", year: 2023, venue: "IJCAI-23",
+    category: "control",
+    tag: "Reinforcement Learning", tagColor: "#e9c46a",
+    method: "Multi-agent PPO RL with FCN/LSTM/Transformer comparison; proposes STrXL transformer",
+    whyML: "Handle complex nonlinearity and multi-objectives beyond traditional spring-damper controllers",
+    result: "Average energy efficiency +22.1% vs baseline; yaw-motion stress nearly eliminated for angled waves",
+    limit: "Trainability and generalization key bottlenecks; results depend on modeled environment"
+  },
+  {
+    title: "Wave-to-Grid (W2G) Control — Point Absorber",
+    authors: "Said et al.", year: 2022, venue: "Energy Conversion & Management: X",
+    category: "grid",
+    tag: "Grid Control", tagColor: "#f4a261",
+    method: "LiTe-Con device-side + Lyapunov grid-side + EMS for DC bus + ultracapacitor storage",
+    whyML: "Not ML — integrated control aligns extraction objectives with grid-code power quality constraints",
+    result: "Current THD 0.92%; voltage THD 0.13% — well below IEEE 519 limit of 5%",
+    limit: "Device-side behavior varies by WEC type; full-system fidelity vs tractable control trade-off"
+  },
+  {
+    title: "Experimental Power Quality — Wave-Energy Park (Sweden)",
+    authors: "Parwal et al.", year: 2019, venue: "IET Smart Grid",
+    category: "grid",
+    tag: "Grid Experiment", tagColor: "#f4a261",
+    method: "Converter control + PLL phase tracking + LCL filter; harmonic analysis at Lysekil site",
+    whyML: "Not ML — meet grid-code harmonic limits and demonstrate safe connect/disconnect",
+    result: "VSI current THD 18% → grid-current THD ≤ 4.5%; grid voltage THD below 5%",
+    limit: "Low power injection emphasized; further improvement possible with optimization-based control"
+  },
+  {
+    title: "Grid-Forming WEC for Island Electrification (SiC vs IGBT)",
+    authors: "Ullah et al.", year: 2025, venue: "Conference paper",
+    category: "grid",
+    tag: "Grid-Forming", tagColor: "#f4a261",
+    method: "Grid-forming inverter control; compares IGBT vs SiC at 5–25 kHz switching frequencies",
+    whyML: "Not ML — hardware and control focus for island voltage/frequency formation",
+    result: "SiC at 25 kHz: current THD 0.9% vs IGBT 4%; voltage THD cut by ~92%",
+    limit: "Specific lab setup; SiC cost and marine reliability trade-offs unresolved"
+  },
+  {
+    title: "Bulk System Operations — U.S. Western Interconnection",
+    authors: "Not specified", year: 2023, venue: "Research study",
+    category: "grid",
+    tag: "System Operations", tagColor: "#f4a261",
+    method: "Production-cost modeling (unit commitment / economic dispatch) with wave generation",
+    whyML: "Not ML — simulation-based assessment of locational price and volatility impacts",
+    result: "Inflection point ~100 MW per marine node; benefits can stay geographically localized",
+    limit: "Bulk-system modeling of wave energy is least mature; limited published studies"
+  },
+  {
+    title: "Techno-Economic Analysis — Aegean Sea, Greece",
+    authors: "Pompodakis et al.", year: 2024, venue: "Energies",
+    category: "econ",
+    tag: "TEA", tagColor: "#f4a261",
+    method: "LCOE and NPV sensitivity analysis across CAPEX/OPEX/efficiency/lifetime scenarios",
+    whyML: "Not ML — quantify bankability levers and competitiveness thresholds",
+    result: "LCOE range: 69 – 1,417 €/MWh depending on scenario; NPV positive at CAPEX < 2M €/MW with optimistic assumptions",
+    limit: "Strong dependence on assumed future cost reductions; permitting and O&M risks not fully captured"
+  },
+  {
+    title: "Hybrid Wave–Wind Cluster TEA — Chile & Mexico",
+    authors: "Gorr-Pozzi et al.", year: 2025, venue: "Energies",
+    category: "econ",
+    tag: "TEA / Hybrid", tagColor: "#f4a261",
+    method: "Cash-flow TEA with CAPEX/OPEX to 2024 USD; LCoE, NPV, IRR; compares WEC types and storage",
+    whyML: "Not ML — quantify site dominance and revenue-stream effects on profitability",
+    result: "PEL hybrid LCoE 2.6× lower than worst WEC option at Ensenada; aquaculture scenarios show highest IRR",
+    limit: "LCoE still high vs mainstream renewables (<100 USD/MWh); depends on assumed product prices"
+  }
+];
+
+function filterPapers(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPapers(cat);
+}
+
+function renderPapers(filter = 'all') {
+  const grid = document.getElementById('papersGrid');
+  const filtered = filter === 'all' ? papers : papers.filter(p => p.category === filter);
+  grid.innerHTML = filtered.map((p, i) => `
+    <div class="paper-card" onclick="togglePaper(this)">
+      <div>
+        <div class="paper-title">${p.title}</div>
+        <div class="paper-meta">${p.authors} · ${p.year} · ${p.venue}</div>
+      </div>
+      <span class="paper-badge" style="background:${p.tagColor}22;color:${p.tagColor};border:1px solid ${p.tagColor}44">${p.tag}</span>
+      <div class="paper-detail">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Method</label>
+            <p>${p.method}</p>
+          </div>
+          <div class="detail-item">
+            <label>Why this approach</label>
+            <p>${p.whyML}</p>
+          </div>
+        </div>
+        <div class="result-highlight">
+          <strong>Key Result</strong>
+          <p>${p.result}</p>
+        </div>
+        <div style="margin-top:10px">
+          <label style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px">Limitation</label>
+          <p style="font-size:13px;color:var(--muted);line-height:1.6">${p.limit}</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function togglePaper(el) {
+  el.classList.toggle('expanded');
+}
+
+renderPapers();
+</script>
+</body>
+</html>
